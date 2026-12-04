@@ -1,0 +1,5 @@
+
+# NestJS Observe key pair
+.env
+.neon
+node_modules/

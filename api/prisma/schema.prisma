@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  USER
+  LAB_TECH
+  BIOSAFETY_OFFICER
+  ADMIN
+}
+enum RiskClassification {
+  LOW
+  MODERATE
+  HIGH
+}
+enum RiskStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+}
+model User {
+  id        Int              @id @default(autoincrement())
+  name      String
+  email     String           @unique
+  password  String
+  role      Role             @default(USER)
+  createdAt DateTime         @default(now())
+  risks     RiskAssessment[]
+  @@map("users")
+}
+model RiskAssessment {
+  id              Int                 @id @default(autoincrement())
+  userId          Int
+  title           String
+  hazardType      String
+  agent           String?
+  location        String?
+  description     String?
+  incidentDetails String?
+  likelihood      Int
+  severity        Int
+  riskScore       Int
+  classification  RiskClassification
+  controls        String[]
+  status          RiskStatus          @default(DRAFT)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  user            User                @relation(fields: [userId], references: [id])
+  @@map("risk_assessments")
+}
