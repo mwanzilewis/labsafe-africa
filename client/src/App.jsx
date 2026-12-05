@@ -3,10 +3,21 @@ import { useState, useEffect } from 'react'
 
 const API = 'https://labsafe-africa.onrender.com'
 
-// ---------- SIDEBAR LAYOUT ----------
 function Layout({ children }) {
   const location = useLocation()
   const isActive = (path) => location.pathname === path
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [showMenu, setShowMenu] = useState(window.innerWidth >= 768)
+
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth < 768
+      setIsMobile(mobile)
+      setShowMenu(!mobile)
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   const menu = [
     ["🏠", "Home", "/"],
@@ -19,31 +30,37 @@ function Layout({ children }) {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'Inter, system-ui, Arial', background: '#eef2f7' }}>
-      {/* SIDEBAR */}
-      <div style={{ width: 250, background: '#0f172a', color: 'white', padding: '20px 14px', display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '4px 10px 18px' }}>
-          <div style={{ width: 44, height: 44, background: '#0f5132', borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 22 }}>🧪</div>
-          <div><b style={{ fontSize: 18 }}>LabSafe</b><div style={{ fontSize: 11, color: '#94a3b8' }}>Africa • Safety Suite</div></div>
-        </div>
+      {/* SIDEBAR - hidden on phone until ☰ is tapped */}
+      {showMenu && (
+        <div style={{ width: isMobile ? 260 : 250, background: '#0f172a', color: 'white', padding: '20px 14px', display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0, position: isMobile ? 'fixed' : 'relative', left: 0, top: 0, bottom: 0, zIndex: 100, overflowY: 'auto' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '4px 10px 18px' }}>
+            <div style={{ width: 44, height: 44, background: '#0f5132', borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 22 }}>🧪</div>
+            <div><b style={{ fontSize: 18 }}>LabSafe</b><div style={{ fontSize: 11, color: '#94a3b8' }}>Africa • Safety Suite</div></div>
+            {isMobile && <button onClick={() => setShowMenu(false)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'white', fontSize: 22, cursor: 'pointer' }}>✕</button>}
+          </div>
 
-        <div style={{ fontSize: 10, letterSpacing: 1, color: '#64748b', padding: '8px 10px', fontWeight: 800 }}>MAIN MENU</div>
-        {menu.map(([icon, name, path]) => (
-          <Link key={path} to={path} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', background: isActive(path) ? '#0f5132' : 'transparent', padding: '12px', borderRadius: 12, fontWeight: isActive(path) ? 800 : 500, fontSize: 14 }}>
-            <span>{icon}</span> {name}
-          </Link>
-        ))}
+          <div style={{ fontSize: 10, letterSpacing: 1, color: '#64748b', padding: '8px 10px', fontWeight: 800 }}>MAIN MENU</div>
+          {menu.map(([icon, name, path]) => (
+            <Link key={path} to={path} onClick={() => isMobile && setShowMenu(false)} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', background: isActive(path) ? '#0f5132' : 'transparent', padding: '12px', borderRadius: 12, fontWeight: isActive(path) ? 800 : 500, fontSize: 14 }}>
+              <span>{icon}</span> {name}
+            </Link>
+          ))}
 
-        <div style={{ marginTop: 'auto', background: '#1e293b', borderRadius: 14, padding: 14 }}>
-          <div style={{ fontSize: 12, fontWeight: 800 }}>Need Help?</div>
-          <div style={{ fontSize: 11, color: '#94a3b8', margin: '6px 0 10px' }}>Contact biosafety officer for support.</div>
-          <div style={{ background: '#0f5132', textAlign: 'center', padding: 9, borderRadius: 10, fontSize: 12, fontWeight: 800 }}>Get Support</div>
+          <div style={{ marginTop: 'auto', background: '#1e293b', borderRadius: 14, padding: 14 }}>
+            <div style={{ fontSize: 12, fontWeight: 800 }}>Need Help?</div>
+            <div style={{ fontSize: 11, color: '#94a3b8', margin: '6px 0 10px' }}>Contact biosafety officer for support.</div>
+            <div style={{ background: '#0f5132', textAlign: 'center', padding: 9, borderRadius: 10, fontSize: 12, fontWeight: 800 }}>Get Support</div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* MAIN CONTENT */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ background: 'white', padding: '14px 22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', position: 'sticky', top: 0, zIndex: 10 }}>
-          <b style={{ color: '#0f5132' }}>🧪 LabSafe Africa</b>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            {isMobile && <button onClick={() => setShowMenu(true)} style={{ fontSize: 22, background: 'none', border: 'none', cursor: 'pointer' }}>☰</button>}
+            <b style={{ color: '#0f5132' }}>🧪 LabSafe Africa</b>
+          </div>
           <Link to="/report" style={{ background: '#ef4444', color: 'white', padding: '9px 16px', borderRadius: 10, textDecoration: 'none', fontWeight: 800, fontSize: 13 }}>+ Report Incident</Link>
         </div>
         <div style={{ padding: 10 }}>
@@ -61,13 +78,11 @@ function Home() {
     <div style={{ padding: 14, maxWidth: 900, margin: '0 auto' }}>
       <h1 style={{ fontSize: 28, margin: '6px 0' }}>Laboratory Biosafety & Incident Management</h1>
       <p style={{ color: '#555' }}>Report laboratory accidents and biological spills. Record and monitor biosafety incidents. Conduct risk assessments. Track corrective actions. Monitor compliance.</p>
-
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '18px 0' }}>
         <div style={{ background: 'white', padding: 16, borderRadius: 16, flex: '1 1 160px', borderTop: '4px solid #ef4444' }}><div style={{ fontSize: 12, color: '#888' }}>Total Incidents</div><b style={{ fontSize: 28 }}>{count}</b></div>
         <div style={{ background: 'white', padding: 16, borderRadius: 16, flex: '1 1 160px', borderTop: '4px solid #0f5132' }}><div style={{ fontSize: 12, color: '#888' }}>System Status</div><b style={{ fontSize: 18, color: '#0f5132' }}>● Live</b></div>
         <div style={{ background: 'white', padding: 16, borderRadius: 16, flex: '1 1 160px', borderTop: '4px solid #f59e0b' }}><div style={{ fontSize: 12, color: '#888' }}>Backend</div><b style={{ fontSize: 13 }}>Connected</b></div>
       </div>
-
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 10 }}>
         <Link to="/report" style={card}>🚨 Report Incident</Link>
         <Link to="/incidents" style={card}>📋 View Incidents</Link>
