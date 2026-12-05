@@ -33,7 +33,6 @@ function Home() {
 }
 const card = {padding:24,background:'#f0f7f2',borderRadius:12,textDecoration:'none',color:'#0f5132',fontWeight:'bold'}
 const input = {padding:12,borderRadius:8,border:'1px solid #ccc'}
-
 function Report() {
   const [form, setForm] = useState({title:'',type:'Biological Spill',lab:'',description:'',severity:'Medium'})
   const [msg, setMsg] = useState('')
