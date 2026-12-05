@@ -1,12 +1,26 @@
-import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service.js';
+import { Controller, Get, Post, Body } from '@nestjs/common';
 
-@Controller()
-export class AppController {
-  constructor(private readonly appService: AppService) {}
+@Controller('incidents')
+export class IncidentsController {
+  private incidents: any[] = [];
 
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  findAll() {
+    return this.incidents;
+  }
+
+  @Post()
+  create(@Body() body: any) {
+    const item = {
+      id: Date.now(),
+      title: body.title || 'Untitled',
+      type: body.type || 'Biological Spill',
+      lab: body.lab || '',
+      description: body.description || '',
+      severity: body.severity || 'Medium',
+      createdAt: new Date(),
+    };
+    this.incidents.push(item);
+    return item;
   }
 }
