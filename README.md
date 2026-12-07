@@ -2,8 +2,9 @@ LabSafe Africa
 
 Laboratory Biosafety & Incident Management System
 
-""Live Application" (https://img.shields.io/badge/Live%20Application-Render-green)" (https://labsafe-africa-3.onrender.com/)
-""GitHub Repository" (https://img.shields.io/badge/GitHub-Repository-black?logo=github)" (https://github.com/mwanzilewis/labsafe-africa)
+""Live Application"  (https://labsafe-africa-3.onrender.com/)
+""GitHub Repository" 
+(https://github.com/mwanzilewis/labsafe-africa)
 
 Overview
 
